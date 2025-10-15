@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Felsefe Çarkıfelek Oyunu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            margin: 20px auto;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 0.1s linear;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            background: conic-gradient(
+                from 0deg,
+                #ff6b6b, #ff8e8e, #ffa500, #ffb732, #ffd700, #ffe055,
+                #90ee90, #a8f0a8, #87ceeb, #a6d8f0, #9370db, #a98fe8,
+                #ff6b6b, #ff8e8e, #ffa500, #ffb732, #ffd700, #ffe055,
+                #90ee90, #a8f0a8, #87ceeb, #a6d8f0, #9370db, #a98fe8,
+                #ff6b6b, #ff8e8e, #ffa500, #ffb732, #ffd700, #ffe055,
+                #90ee90, #a8f0a8, #87ceeb, #a6d8f0, #9370db, #a98fe8
+            );
+        }
+        
+        .wheel:active {
+            cursor: grabbing;
+        }
+        
+        .wheel-spinning {
+            animation: spin 3s cubic-bezier(0.2, 0.8, 0.3, 1);
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(1080deg); }
+        }
+        
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.2rem;
+        }
+        
+        .wheel-pointer {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 70px;
+            background-color: #ffd700;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+            filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5));
+        }
+        
+        .spin-btn {
+            background: linear-gradient(to bottom, #ffd700, #ffa500);
+            color: #333;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .spin-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .spin-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .spin-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .question-container {
+            width: 100%;
+            max-width: 800px;
+            perspective: 1000px;
+            margin-top: 20px;
+        }
+        
+        .question-card {
+            width: 100%;
+            height: 220px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .question-card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #3498db, #8e44ad);
+            color: white;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            transform: rotateY(180deg);
+        }
+        
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+        
+        .answer-text {
+            font-size: 1.3rem;
+            line-height: 1.4;
+        }
+        
+        .no-question {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .question-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 30px;
+        }
+        
+        .form-title {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .add-btn {
+            background: linear-gradient(to bottom, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .add-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .remaining-questions {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+        
+        .instructions {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .wheel-container {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .answer-text {
+                font-size: 1.1rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Felsefe Çarkıfelek Oyunu</h1>
+            <p>Çarkı çevir, felsefe sorusunu seç, kartı tıklayarak cevabı gör!</p>
+            <div class="stats">
+                <div class="stat-item">Toplam Soru: <span id="totalCount">250</span></div>
+                <div class="stat-item">Kalan Soru: <span id="remainingCount">250</span></div>
+                <div class="stat-item">Kullanılan Soru: <span id="usedCount">0</span></div>
+            </div>
+        </header>
+        
+        <div class="game-area">
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <div class="wheel" id="wheel">
+                    <div class="wheel-center">FELSEFE</div>
+                </div>
+            </div>
+            
+            <button class="spin-btn" id="spinBtn">Çarkı Çevir (Rastgele Soru)</button>
+            
+            <div class="instructions">
+                Çarka tıklayıp sürükleyerek de döndürebilirsiniz
+            </div>
+            
+            <div class="question-container">
+                <div class="no-question" id="noQuestion">
+                    Çarkı çevirip bir felsefe sorusu seçin!
+                </div>
+                <div class="question-card" id="questionCard" style="display: none;">
+                    <div class="card-front">
+                        <div class="question-text" id="questionText"></div>
+                    </div>
+                    <div class="card-back">
+                        <div class="answer-text" id="answerText"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="control-btn" id="removeBtn">Soruyu Çarktan Kaldır</button>
+                <button class="control-btn" id="resetBtn">Tüm Soruları Geri Ekle</button>
+            </div>
+            
+            <div class="question-form">
+                <h3 class="form-title">Yeni Felsefe Sorusu Ekle</h3>
+                <div class="form-group">
+                    <label for="questionInput">Soru:</label>
+                    <textarea id="questionInput" placeholder="Felsefe sorusunu buraya yazın..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="answerInput">Cevap:</label>
+                    <input type="text" id="answerInput" placeholder="Cevabı buraya yazın...">
+                </div>
+                <button class="add-btn" id="addBtn">Soruyu Ekle</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 250 Gerçek Felsefe Sorusu
+        let questions = [
+            { question: "Felsefenin kelime anlamı nedir?", answer: "Bilgelik sevgisi" },
+            { question: "Sokrates'in en önemli sözü nedir?", answer: "Kendini bil" },
+            { question: "Platon'un idealar kuramı nedir?", answer: "Gerçekliğin ardındaki değişmeyen ideal formlar" },
+            { question: "Aristoteles'in mantık alanındaki en önemli eseri nedir?", answer: "Organon" },
+            { question: "Descartes'in ünlü sözü nedir?", answer: "Düşünüyorum, öyleyse varım" },
+            { question: "Immanuel Kant'ın ahlak felsefesinin temel kavramı nedir?", answer: "Kategorik imperatif" },
+            { question: "Friedrich Nietzsche'nin 'Tanrı öldü' sözü ne anlama gelir?", answer: "Geleneksel değerlerin ve inançların çöküşü" },
+            { question: "Varoluşçuluğun temel sorusu nedir?", answer: "Varoluş özden önce mi gelir?" },
+            { question: "Karl Marx'ın tarih görüşü nedir?", answer: "Tarihsel materyalizm" },
+            { question: "Jean-Paul Sartre'ın özgürlük anlayışı nedir?", answer: "İnsan özgür olmaya mahkumdur" },
+            { question: "Epikuros'un ahlak felsefesinin amacı nedir?", answer: "Mutluluğa ulaşmak" },
+            { question: "Stoa felsefesinin temel amacı nedir?", answer: "Ataraxia (ruh huzuru)" },
+            { question: "Farabi'ye göre en yüksek erdem nedir?", answer: "Bilgi" },
+            { question: "İbn-i Sina'nın varlık görüşü nedir?", answer: "Varlık zorunlu ve mümkün olarak ikiye ayrılır" },
+            { question: "Hegel'in diyalektik yöntemi nedir?", answer: "Tez, antitez, sentez" },
+            { question: "John Locke'un bilgi teorisi nedir?", answer: "Tabula rasa (boş levha)" },
+            { question: "David Hume'un nedensellik eleştirisi nedir?", answer: "Nedensellik alışkanlığın bir ürünüdür" },
+            { question: "Ludwig Wittgenstein'ın dil felsefesi nedir?", answer: "Dilimin sınırları dünyamın sınırlarıdır" },
+            { question: "Mantıksal pozitivizm nedir?", answer: "Anlamlı önermeler ya analitik ya da ampirik olarak doğrulanabilir olmalıdır" },
+            { question: "Thomas Kuhn'un bilim felsefesi nedir?", answer: "Bilimsel devrimlerin yapısı" },
+            { question: "Platon'un mağara alegorisi nedir?", answer: "İnsanların gerçeklik yerine gölgeleri görmesi" },
+            { question: "Aristoteles'in dört nedeni nedir?", answer: "Maddi, formel, fail ve ereksel neden" },
+            { question: "Augustinus'un zaman anlayışı nedir?", answer: "Zaman yalnızca şimdiki andan ibarettir" },
+            { question: "Aquinas'ın beş yolu nedir?", answer: "Tanrı'nın varlığını kanıtlamak için beş argüman" },
+            { question: "Spinoza'nın panteizmi nedir?", answer: "Tanrı ve doğa birdir" },
+            { question: "Leibniz'in monadolojisi nedir?", answer: "Evren monadlardan oluşur" },
+            { question: "Rousseau'nun genel irade kavramı nedir?", answer: "Toplumun ortak çıkarı" },
+            { question: "Hobbes'un doğa durumu kavramı nedir?", answer: "İnsanın insanın kurdu olduğu durum" },
+            { question: "Kant'ın transendental idealizmi nedir?", answer: "Noumenon ve fenomen ayrımı" },
+            { question: "Hegel'in tin kavramı nedir?", answer: "Mutlak tin" },
+            { question: "Kierkegaard'ın varoluş aşamaları nelerdir?", answer: "Estetik, etik, dini" },
+            { question: "Schopenhauer'un irade kavramı nedir?", answer: "Kör bir irade" },
+            { question: "Mill'in faydacılık anlayışı nedir?", answer: "En fazla sayıda insana en yüksek mutluluk" },
+            { question: "Nietzsche'nin bengi dönüş kavramı nedir?", answer: "Aynı hayatın sonsuz kez tekrar etmesi" },
+            { question: "Heidegger'in Dasein kavramı nedir?", answer: "İnsan varlığı" },
+            { question: "Wittgenstein'ın dil oyunları kuramı nedir?", answer: "Dilin kullanımı onun anlamıdır" },
+            { question: "Sartre'ın kendinde varlık ve kendi için varlık ayrımı nedir?", answer: "Kendinde varlık bilinçsiz, kendi için varlık bilinçlidir" },
+            { question: "Camus'nün absürdizm kavramı nedir?", answer: "İnsanın anlam arayışı ile evrenin kayıtsızlığı arasındaki çatışma" },
+            { question: "Foucault'nun iktidar analizi nedir?", answer: "İktidar her yerdedir" },
+            { question: "Derrida'nın yapısöküm yöntemi nedir?", answer: "Metinlerdeki ikili karşıtlıkları çözme" },
+            { question: "Platon'un devletinde yöneticiler kimlerdir?", answer: "Filozof krallar" },
+            { question: "Aristoteles'in insan tanımı nedir?", answer: "Siyasal bir hayvan" },
+            { question: "Descartes'in düalizmi nedir?", answer: "Zihin ve beden ayrılığı" },
+            { question: "Locke'un doğal haklar teorisi nedir?", answer: "Yaşam, özgürlük, mülkiyet" },
+            { question: "Rousseau'nun toplum sözleşmesi nedir?", answer: "Bireylerin özgürlüklerini topluma devretmesi" },
+            { question: "Kant'ın ahlak yasası nedir?", answer: "Öyle davran ki, eyleminin maksimi evrensel yasa olabilsin" },
+            { question: "Hegel'in efendi-köle diyalektiği nedir?", answer: "Bilinçlerin karşılıklı tanınma mücadelesi" },
+            { question: "Marx'ın yabancılaşma kavramı nedir?", answer: "İşçinin kendi emeğine yabancılaşması" },
+            { question: "Nietzsche'nin üstinsan kavramı nedir?", answer: "Geleneksel ahlakı aşan insan" },
+            { question: "Platon'un bilgi kuramı nedir?", answer: "Anımsama kuramı" },
+            { question: "Herakleitos'un ünlü sözü nedir?", answer: "Aynı nehirde iki kez yıkanılmaz" },
+            { question: "Parmenides'in varlık anlayışı nedir?", answer: "Varlık birdir, değişmez ve bölünemez" },
+            { question: "Sofistlerin temel özelliği nedir?", answer: "Görecelilik ve retorik becerisi" },
+            { question: "Sokrates'in ironi yöntemi nedir?", answer: "Bilgisizliğini kabul ederek karşısındakini sorgulatma" },
+            { question: "Platon'un ruhun üç bölümü nedir?", answer: "Akıl, irade, arzu" },
+            { question: "Aristoteles'in erdem anlayışı nedir?", answer: "İki aşırı uç arasındaki orta yol" },
+            { question: "Epikuros'un haz anlayışı nedir?", answer: "Acının yokluğu olarak haz" },
+            { question: "Stoacılığın temel erdemleri nelerdir?", answer: "Bilgelik, cesaret, adalet, ölçülülük" },
+            { question: "Skeptisizm nedir?", answer: "Kesin bilginin imkansızlığı" },
+            { question: "Plotinos'un bir olan kavramı nedir?", answer: "Her şeyin kaynağı olan mutlak birlik" },
+            { question: "Augustinus'un inanç ve akıl ilişkisi nedir?", answer: "Anlamak için inanıyorum" },
+            { question: "Aquinas'ın varlık kavramı nedir?", answer: "Var olmak eyleminde olmak" },
+            { question: "Ockham'ın usturası nedir?", answer: "Gereksiz varlıklar çoğaltılmamalıdır" },
+            { question: "Machiavelli'nin siyaset felsefesi nedir?", answer: "Amaca ulaşmak için her yol mubahtır" },
+            { question: "Bacon'un idolleri nedir?", answer: "Bilgi edinmenin önündeki engeller" },
+            { question: "Hobbes'un toplum sözleşmesi nedir?", answer: "Bireylerin mutlak güce itaeti" },
+            { question: "Locke'un devlet anlayışı nedir?", answer: "Sınırlı devlet" },
+            { question: "Spinoza'nın etiği nedir?", answer: "Geometrik yöntemle ahlak" },
+            { question: "Leibniz'in en iyi dünya kavramı nedir?", answer: "Mümkün dünyaların en iyisi" },
+            { question: "Berkeley'in idealizmi nedir?", answer: "Var olmak, algılanmış olmaktır" },
+            { question: "Hume'un nedensellik eleştirisi nedir?", answer: "Nedensellik alışkanlığın ürünüdür" },
+            { question: "Rousseau'nun doğal insan kavramı nedir?", answer: "Asil vahşi" },
+            { question: "Kant'ın sentetik a priori önermeleri nedir?", answer: "Deneyden bağımsız ama bilgiyi genişleten önermeler" },
+            { question: "Kant'ın ahlak felsefesinde özerklik nedir?", answer: "Kendi koyduğumuz yasalara uyma" },
+            { question: "Fichte'nin ben kavramı nedir?", answer: "Mutlak ben" },
+            { question: "Schelling'in doğa felsefesi nedir?", answer: "Doğa ve tinin birliği" },
+            { question: "Hegel'in tinin fenomenolojisi nedir?", answer: "Tinin kendini gerçekleştirme süreci" },
+            { question: "Schopenhauer'un sanat felsefesi nedir?", answer: "Sanat iradenin geçici olarak susturulmasıdır" },
+            { question: "Kierkegaard'ın korku ve titreme kavramı nedir?", answer: "İnançsal sıçrama" },
+            { question: "Comte'un pozitivizmi nedir?", answer: "Bilimsel yöntemin her alana uygulanması" },
+            { question: "Mill'in özgürlük anlayışı nedir?", answer: "Başkalarına zarar vermediği sürece özgürlük" },
+            { question: "Marx'ın ideoloji kavramı nedir?", answer: "Egemen sınıfın düşünceleri" },
+            { question: "Engels'in diyalektik materyalizmi nedir?", answer: "Doğanın diyalektik yasaları" },
+            { question: "Nietzsche'nin güç istemi kavramı nedir?", answer: "Yaşamın temel itkisi" },
+            { question: "Nietzsche'nin Hıristiyanlık eleştirisi nedir?", answer: "Zayıfların ahlakı" },
+            { question: "Dilthey'in hermeneutik anlayışı nedir?", answer: "Tin bilimlerinin yöntemi" },
+            { question: "Bergson'un süre kavramı nedir?", answer: "Yaşanan zaman" },
+            { question: "Husserl'in fenomenolojisi nedir?", answer: "Özlerin betimlenmesi" },
+            { question: "Scheler'in değerler hiyerarşisi nedir?", answer: "Duyusal, yaşam, ruhsal, kutsal değerler" },
+            { question: "Heidegger'in varlık ve zaman ilişkisi nedir?", answer: "Varlığın zaman içinde açığa çıkması" },
+            { question: "Jaspers'in sınır durumları nedir?", answer: "Ölüm, acı, suç, savaş" },
+            { question: "Sartre'ın özgürlük anlayışı nedir?", answer: "İnsan kendi özünü kendi yaratır" },
+            { question: "Camus'nün Sisifos miti nedir?", answer: "Absürd yaşamın sembolü" },
+            { question: "Merleau-Ponty'nin beden felsefesi nedir?", answer: "Beden dünyaya açılan penceredir" },
+            { question: "Levinas'ın öteki kavramı nedir?", answer: "Ötekinin yüzü etik sorumluluğu doğurur" },
+            { question: "Adorno'nun kültür endüstrisi kavramı nedir?", answer: "Kitle kültürünün standartlaştırılması" },
+            { question: "Marcuse'in tek boyutlu insan kavramı nedir?", answer: "Eleştirel düşüncenin yok oluşu" },
+            { question: "Habermas'ın iletişimsel eylem kuramı nedir?", answer: "Dilin iletişimsel kullanımı" },
+            { question: "Foucault'nun biyo-iktidar kavramı nedir?", answer: "Bedenler ve nüfus üzerindeki kontrol" },
+            { question: "Deleuze'un rizom kavramı nedir?", answer: "Hiyerarşik olmayan bağlantılar" },
+            { question: "Derrida'nın metinlerarasılık kavramı nedir?", answer: "Metinlerin birbiriyle ilişkisi" },
+            { question: "Rorty'nin pragmatizmi nedir?", answer: "Hakikat yararlı olandır" },
+            { question: "Putnam'ın içsel realizmi nedir?", answer: "Hakikat idealize edilmiş rasyonel kabul edilebilirliktir" },
+            { question: "Searle'ın yapay zeka eleştirisi nedir?", answer: "Çin odası argümanı" },
+            { question: "Chomsky'nin dil felsefesi nedir?", answer: "Evrensel dil bilgisi" },
+            { question: "Feyerabend'in yöntem anarşizmi nedir?", answer: "Her şey gider" },
+            { question: "Popper'ın yanlışlanabilirlik ilkesi nedir?", answer: "Bilimsel teoriler yanlışlanabilir olmalıdır" },
+            { question: "Kuhn'un paradigma kavramı nedir?", answer: "Bilimsel topluluğun paylaştığı temel varsayımlar" },
+            { question: "Lakatos'un araştırma programları nedir?", answer: "Çekirdek ve koruyucu kuşak" },
+            { question: "Quine'ın analitik-sentetik ayrımı eleştirisi nedir?", answer: "İki dogmanın reddi" },
+            { question: "Davidson'ın nedensellik teorisi nedir?", answer: "Anomolojik monizm" },
+            { question: "Kripke'nin adlar ve zorunluluk kuramı nedir?", answer: "Adlar katı göstericilerdir" },
+            { question: "Nozick'in minimal devlet kuramı nedir?", answer: "Sadece koruma işlevi olan devlet" },
+            { question: "Rawls'un adalet kuramı nedir?", answer: "Cezasız bilinç" },
+            { question: "Sen'in yetenek yaklaşımı nedir?", answer: "İnsanların yapabilecekleri ve olabilecekleri" },
+            { question: "Nussbaum'ın insani gelişme yaklaşımı nedir?", answer: "Temel insani yetenekler" },
+            { question: "Arendt'in kötülük kavramı nedir?", answer: "Sıradan kötülük" },
+            { question: "Jonas'ın sorumluluk ilkesi nedir?", answer: "Gelecek nesillere karşı sorumluluk" },
+            { question: "Apel'in iletişim etiği nedir?", answer: "İdeal iletişim topluluğu" },
+            { question: "Badiou'nun olay felsefesi nedir?", answer: "Yeni hakikatler yaratan olaylar" },
+            { question: "Zizek'in ideoloji kavramı nedir?", answer: "İdeoloji bilinçdışı inançlardır" },
+            { question: "Agamben'in çıplak hayat kavramı nedir?", answer: "Siyaseten korunmayan yaşam" },
+            { question: "Butler'ın toplumsal cinsiyet performativitesi nedir?", answer: "Cinsiyetin tekrarlanan performanslarla inşası" },
+            { question: "Felsefi antropolojinin temel sorusu nedir?", answer: "İnsan nedir?" },
+            { question: "Felsefi danışmanlık nedir?", answer: "Felsefi yöntemlerle kişisel sorunlara yaklaşım" },
+            { question: "Uygulamalı etik nedir?", answer: "Etik ilkelerin somut sorunlara uygulanması" },
+            { question: "Biyoetik nedir?", answer: "Yaşam bilimlerindeki etik sorunlar" },
+            { question: "Çevre etiği nedir?", answer: "İnsan-doğa ilişkisinin etik boyutu" },
+            { question: "Hayvan etiği nedir?", answer: "Hayvanların ahlaki statüsü" },
+            { question: "Feminist epistemoloji nedir?", answer: "Bilginin toplumsal cinsiyetle ilişkisi" },
+            { question: "Postyapısalcılık nedir?", answer: "Yapıların istikrarsızlığı" },
+            { question: "Postmodernizm nedir?", answer: "Büyük anlatıların reddi" },
+            { question: "Transhümanizm nedir?", answer: "İnsanın teknolojiyle aşılması" },
+            { question: "Singularity nedir?", answer: "Teknolojik tekillik" },
+            { question: "Yapay zeka felsefesi nedir?", answer: "Zekanın doğası ve yapay olarak üretilmesi" },
+            { question: "Bilgi felsefesinin temel problemi nedir?", answer: "Bilginin imkanı, kaynağı ve sınırları" },
+            { question: "Varlık felsefesinin temel sorusu nedir?", answer: "Varlık nedir?" },
+            { question: "Ahlak felsefesinin temel sorusu nedir?", answer: "İyi nedir?" },
+            { question: "Siyaset felsefesinin temel sorusu nedir?", answer: "Adil toplum nasıl olmalıdır?" },
+            { question: "Sanat felsefesinin temel sorusu nedir?", answer: "Güzel nedir?" },
+            { question: "Din felsefesinin temel sorusu nedir?", answer: "Tanrı var mıdır?" },
+            { question: "Bilim felsefesinin temel sorusu nedir?", answer: "Bilim nedir?" },
+            { question: "Dil felsefesinin temel sorusu nedir?", answer: "Dil nasıl anlam kazanır?" },
+            { question: "Zihin felsefesinin temel sorusu nedir?", answer: "Zihin nedir?" },
+            { question: "Estetiğin temel kavramları nelerdir?", answer: "Güzel, yüce, trajik, komik" },
+            { question: "Etik ve ahlak arasındaki fark nedir?", answer: "Etik teorik, ahlak pratiktir" },
+            { question: "Metafiziğin temel problemleri nelerdir?", answer: "Varlık, nedensellik, özgür irade, Tanrı" },
+            { question: "Epistemolojinin temel kavramları nelerdir?", answer: "Bilgi, inanç, doğruluk, gerekçelendirme" },
+            { question: "Ontolojinin temel sorusu nedir?", answer: "Var olan nedir?" },
+            { question: "Aksiyolojinin konusu nedir?", answer: "Değerler" },
+            { question: "Logos kavramı nedir?", answer: "Akıl, söz, yasa" },
+            { question: "Ethos kavramı nedir?", answer: "Karakter, töre" },
+            { question: "Pathos kavramı nedir?", answer: "Duygu, tutku" },
+            { question: "Eudaimonia nedir?", answer: "Mutluluk, insanın en yüksek iyisi" },
+            { question: "Arete nedir?", answer: "Erdem, mükemmellik" },
+            { question: "Phronesis nedir?", answer: "Pratik bilgelik" },
+            { question: "Sophia nedir?", answer: "Teorik bilgelik" },
+            { question: "Episteme nedir?", answer: "Bilimsel bilgi" },
+            { question: "Techne nedir?", answer: "Zanaat, üretim bilgisi" },
+            { question: "Doxa nedir?", answer: "Sanı, görüş" },
+            { question: "Aletheia nedir?", answer: "Hakikat, gizliden çıkma" },
+            { question: "Aporia nedir?", answer: "Çıkmaz, çözümsüzlük" },
+            { question: "Dialektik nedir?", answer: "Karşıt görüşlerin çatışması yoluyla gerçeğe ulaşma" },
+            { question: "Hermeneutik nedir?", answer: "Yorum bilgisi" },
+            { question: "Fenomenoloji nedir?", answer: "Görüngü bilimi" },
+            { question: "Ontoloji nedir?", answer: "Varlık bilimi" },
+            { question: "Epistemoloji nedir?", answer: "Bilgi bilimi" },
+            { question: "Aksiyoloji nedir?", answer: "Değerler bilimi" },
+            { question: "Eristik nedir?", answer: "Tartışma sanatı" },
+            { question: "Sofistike nedir?", answer: "Karmaşık, incelikli" },
+            { question: "Paradoks nedir?", answer: "Görünüşte çelişkili ama derinde doğru olan ifade" },
+            { question: "Antinomi nedir?", answer: "İki çelişkili ama eşit derecede geçerli iddia" },
+            { question: "Dedüksiyon nedir?", answer: "Tümdengelim" },
+            { question: "Endüksiyon nedir?", answer: "Tümevarım" },
+            { question: "Abduksiyon nedir?", answer: "En iyi açıklamaya varma" },
+            { question: "Syllogism nedir?", answer: "Kıyas" },
+            { question: "Fallacy nedir?", answer: "Mantık hatası" },
+            { question: "Reductio ad absurdum nedir?", answer: "Olmayana ergi" },
+            { question: "A priori nedir?", answer: "Deneyden önce" },
+            { question: "A posteriori nedir?", answer: "Deneyden sonra" },
+            { question: "Analitik önerme nedir?", answer: "Yüklemin özneye içkin olduğu önerme" },
+            { question: "Sentetik önerme nedir?", answer: "Yüklemin özneye dışarıdan eklendiği önerme" },
+            { question: "Kategorik imperatif nedir?", answer: "Koşulsuz buyruk" },
+            { question: "Hipotetik imperatif nedir?", answer: "Koşullu buyruk" },
+            { question: "Deontoloji nedir?", answer: "Görev etiği" },
+            { question: "Teleoloji nedir?", answer: "Amaçlılık" },
+            { question: "Utilitarizm nedir?", answer: "Faydacılık" },
+            { question: "Hedonizm nedir?", answer: "Hazcılık" },
+            { question: "Egoizm nedir?", answer: "Bencillik" },
+            { question: "Altruizm nedir?", answer: "Diğerkamlık" },
+            { question: "Relativizm nedir?", answer: "Görecelik" },
+            { question: "Nihilizm nedir?", answer: "Hiççilik" },
+            { question: "Determinizm nedir?", answer: "Belirlenimcilik" },
+            { question: "İndeterminizm nedir?", answer: "Belirlenmezcilik" },
+            { question: "Kompatibilizm nedir?", answer: "Uzlaştırmacılık" },
+            { question: "Dualizm nedir?", answer: "İkicilik" },
+            { question: "Monizm nedir?", answer: "Tekçilik" },
+            { question: "Pluralizm nedir?", answer: "Çoğulculuk" },
+            { question: "Realizm nedir?", answer: "Gerçekçilik" },
+            { question: "İdealizm nedir?", answer: "İdealcilik" },
+            { question: "Empirizm nedir?", answer: "Deneycilik" },
+            { question: "Rasyonalizm nedir?", answer: "Akılcılık" },
+            { question: "Pragmatizm nedir?", answer: "Faydacılık" },
+            { question: "Varoluşçuluk nedir?", answer: "Existentialism" },
+            { question: "Fenomenoloji nedir?", answer: "Görüngübilim" },
+            { question: "Yapısalcılık nedir?", answer: "Yapısal analiz" },
+            { question: "Postyapısalcılık nedir?", answer: "Yapısalcılık sonrası" },
+            { question: "Postmodernizm nedir?", answer: "Modernizm sonrası" },
+            { question: "Feminizm nedir?", answer: "Kadın hakları hareketi" },
+            { question: "Marksizm nedir?", answer: "Sınıf mücadelesi teorisi" },
+            { question: "Kapitalizm nedir?", answer: "Özel mülkiyet ve serbest piyasa" },
+            { question: "Sosyalizm nedir?", answer: "Toplumsal mülkiyet" },
+            { question: "Komünizm nedir?", answer: "Sınıfsız toplum" },
+            { question: "Anarşizm nedir?", answer: "Devletsiz toplum" },
+            { question: "Liberalizm nedir?", answer: "Birey özgürlüğü" },
+            { question: "Muhafazakarlık nedir?", answer: "Geleneklere bağlılık" },
+            { question: "Faşizm nedir?", answer: "Aşırı milliyetçi otoriter rejim" },
+            { question: "Totalitarizm nedir?", answer: "Her şeye hakim devlet" },
+            { question: "Demokrasi nedir?", answer: "Halkın yönetimi" },
+            { question: "Oligarşi nedir?", answer: "Küçük bir grubun yönetimi" },
+            { question: "Aristokrasi nedir?", answer: "Soylu sınıfın yönetimi" },
+            { question: "Teokrasi nedir?", answer: "Din adamlarının yönetimi" },
+            { question: "Plütokrasi nedir?", answer: "Zenginlerin yönetimi" },
+            { question: "Meritokrasi nedir?", answer: "Yeteneğe dayalı yönetim" },
+            { question: "Bürokrasi nedir?", answer: "Memurların yönetimi" },
+            { question: "Teknokrasi nedir?", answer: "Teknik uzmanların yönetimi" },
+            { question: "Globalizm nedir?", answer: "Küreselleşme" },
+            { question: "Milliyetçilik nedir?", answer: "Ulus devlet anlayışı" },
+            { question: "Kozmopolitizm nedir?", answer: "Dünya vatandaşlığı" },
+            { question: "İnsan hakları nedir?", answer: "Temel hak ve özgürlükler" },
+            { question: "Sivil itaatsizlik nedir?", answer: "Yasaya aykırı ama ahlaki eylem" },
+            { question: "Devrim nedir?", answer: "Köklü değişim" },
+            { question: "Reform nedir?", answer: "Islahat" },
+            { question: "İlerlemecilik nedir?", answer: "Sürekli gelişim" },
+            { question: "Muhafazakarlık nedir?", answer: "Geleneklere bağlılık" },
+            { question: "Reaksiyonerlik nedir?", answer: "Eski düzene dönüş" },
+            { question: "Radikalizm nedir?", answer: "Köklü değişim yanlısı" },
+            { question: "Moderasyon nedir?", answer: "Ilımlılık" },
+            { question: "Ekstremizm nedir?", answer: "Aşırılık" },
+            { question: "Fundamentalizm nedir?", answer: "Köktendincilik" },
+            { question: "Sekülerizm nedir?", answer: "Laiklik" },
+            { question: "Pluralizm nedir?", answer: "Çoğulculuk" },
+            { question: "Hoşgörü nedir?", answer: "Farklılıklara saygı" },
+            { question: "Özgürlük nedir?", answer: "Bağımsızlık" },
+            { question: "Eşitlik nedir?", answer: "Aynı haklara sahip olma" },
+            { question: "Adalet nedir?", answer: "Hakkaniyet" },
+            { question: "Kardeşlik nedir?", answer: "Dayanışma" },
+            { question: "Demokrasi nedir?", answer: "Halkın kendi kendini yönetmesi" },
+            { question: "Diktatörlük nedir?", answer: "Tek kişinin mutlak hakimiyeti" },
+            { question: "Otoriterlik nedir?", answer: "Sıkı denetim" },
+            { question: "Totaliterlik nedir?", answer: "Her alana hakimiyet" },
+            { question: "Anayasa nedir?", answer: "Temel yasa" },
+            { question: "Hukuk devleti nedir?", answer: "Hukukun üstünlüğü" },
+            { question: "Sosyal devlet nedir?", answer: "Vatandaşların refahını sağlayan devlet" },
+            { question: "Laik devlet nedir?", answer: "Dinden bağımsız devlet" },
+            { question: "Federalizm nedir?", answer: "Ortak yönetim altında birleşen eyaletler" },
+            { question: "Üniter devlet nedir?", answer: "Merkezi yönetim" },
+            { question: "Konfederasyon nedir?", answer: "Bağımsız devletler birliği" },
+            { question: "İmparatorluk nedir?", answer: "Farklı halkları yöneten büyük devlet" },
+            { question: "Kolonyalizm nedir?", answer: "Sömürgecilik" },
+            { question: "Emperyalizm nedir?", answer: "Yayılmacılık" },
+            { question: "Antiemperyalizm nedir?", answer: "Yayılmacılık karşıtlığı" },
+            { question: "Bağımsızlık nedir?", answer: "Özgür irade" },
+            { question: "Özerklik nedir?", answer: "Kendi kendini yönetme" },
+            { question: "Egemenlik nedir?", answer: "Üstün yönetme gücü" },
+            { question: "İktidar nedir?", answer: "Yönetme gücü" },
+            { question: "Muhalefet nedir?", answer: "İktidar karşıtı" },
+            { question: "Parti nedir?", answer: "Siyasi örgüt" },
+            { question: "Seçim nedir?", answer: "Yöneticileri belirleme süreci" },
+            { question: "Oy nedir?", answer: "Seçimde tercih" },
+            { question: "Referandum nedir?", answer: "Halk oylaması" },
+            { question: "Plebisit nedir?", answer: "Halkın onayı" },
+            { question: "Kamuoyu nedir?", answer: "Toplumun genel düşüncesi" },
+            { question: "Propaganda nedir?", answer: "Fikir yayma" },
+            { question: "Manipülasyon nedir?", answer: "Yönlendirme" },
+            { question: "İdeoloji nedir?", answer: "Siyasi düşünce sistemi" },
+            { question: "Ütopya nedir?", answer: "İdeal toplum tasarımı" },
+            { question: "Distopya nedir?", answer: "Korkunç toplum tasarımı" },
+            { question: "Devlet nedir?", answer: "Siyasi organizasyon" },
+            { question: "Millet nedir?", answer: "Ulus" },
+            { question: "Vatan nedir?", answer: "Yurt" },
+            { question: "Yurtseverlik nedir?", answer: "Vatan sevgisi" },
+            { question: "İnsanlık nedir?", answer: "Tüm insanlar" },
+            { question: "Evrensellik nedir?", answer: "Tüm insanlığı kapsama" },
+            { question: "Yerellik nedir?", answer: "Belirli bir bölgeye ait olma" },
+            { question: "Küreselleşme nedir?", answer: "Dünya çapında bütünleşme" },
+            { question: "Yerelleşme nedir?", answer: "Yerel özerklik" },
+            { question: "Çok kültürlülük nedir?", answer: "Farklı kültürlerin bir arada yaşaması" },
+            { question: "Kültürel görecelik nedir?", answer: "Kültürlere göre değişen değerler" },
+            { question: "Kültürel emperyalizm nedir?", answer: "Bir kültürün diğerini egemenliği" },
+            { question: "Kültürel diyalog nedir?", answer: "Kültürler arası iletişim" },
+            { question: "Medeniyet nedir?", answer: "Gelişmiş toplum" },
+            { question: "Barbarlık nedir?", answer: "Gelişmemiş toplum" },
+            { question: "İlerleme nedir?", answer: "Gelişim" },
+            { question: "Gerileme nedir?", answer: "Çöküş" },
+            { question: "Devrim nedir?", answer: "Köklü değişim" },
+            { question: "Evrim nedir?", answer: "Aşamalı değişim" },
+            { question: "Döngüsellik nedir?", answer: "Tekrar eden süreç" },
+            { question: "Doğrusallık nedir?", answer: "Çizgisel ilerleme" },
+            { question: "Determinizm nedir?", answer: "Her şeyin önceden belirlenmiş olması" },
+            { question: "İndeterminizm nedir?", answer: "Rastlantısallık" },
+            { question: "Kaos teorisi nedir?", answer: "Karmaşık sistemlerin davranışı" },
+            { question: "Sinerji nedir?", answer: "Bütünün parçaların toplamından büyük olması" },
+            { question: "Holizm nedir?", answer: "Bütüncül yaklaşım" },
+            { question: "Redüksiyonizm nedir?", answer: "İndirgemeci yaklaşım" },
+            { question: "Sistem teorisi nedir?", answer: "Bütünsel analiz" },
+            { question: "Karmaşıklık teorisi nedir?", answer: "Karmaşık sistemlerin incelenmesi" }
+        ];
+        
+        // Kullanılabilir sorular
+        let availableQuestions = [...questions];
+        
+        // DOM elementleri
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const questionCard = document.getElementById('questionCard');
+        const noQuestion = document.getElementById('noQuestion');
+        const questionText = document.getElementById('questionText');
+        const answerText = document.getElementById('answerText');
+        const removeBtn = document.getElementById('removeBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const addBtn = document.getElementById('addBtn');
+        const questionInput = document.getElementById('questionInput');
+        const answerInput = document.getElementById('answerInput');
+        const remainingCount = document.getElementById('remainingCount');
+        const totalCount = document.getElementById('totalCount');
+        const usedCount = document.getElementById('usedCount');
+        
+        // Mevcut seçili soru
+        let currentQuestion = null;
+        
+        // Çark döndürme değişkenleri
+        let isDragging = false;
+        let startAngle = 0;
+        let currentAngle = 0;
+        let previousTime;
+        let rotationVelocity = 0;
+        const friction = 0.96; // Sürtünme katsayısı
+        let animationFrameId;
+        
+        // Çarkı 250 bölmeye ayırma
+        function createWheelSections() {
+            const sectionsCount = 250; // 250 bölme
+            const colors = [
+                '#ff6b6b', '#ff8e8e', '#ffa500', '#ffb732', '#ffd700', '#ffe055',
+                '#90ee90', '#a8f0a8', '#87ceeb', '#a6d8f0', '#9370db', '#a98fe8'
+            ];
+            
+            let conicGradient = 'conic-gradient(from 0deg, ';
+            
+            for (let i = 0; i < sectionsCount; i++) {
+                const color = colors[i % colors.length];
+                const startAngle = (i / sectionsCount) * 360;
+                const endAngle = ((i + 1) / sectionsCount) * 360;
+                
+                conicGradient += `${color} ${startAngle}deg ${endAngle}deg, `;
+            }
+            
+            conicGradient = conicGradient.slice(0, -2) + ')';
+            wheel.style.background = conicGradient;
+        }
+        
+        // İstatistikleri güncelle
+        function updateStats() {
+            totalCount.textContent = questions.length;
+            remainingCount.textContent = availableQuestions.length;
+            usedCount.textContent = questions.length - availableQuestions.length;
+        }
+        
+        // Çarkı rastgele döndür (soru seçmek için)
+        function spinWheelForQuestion() {
+            if (availableQuestions.length === 0) {
+                alert("Tüm sorular kullanıldı! Yeni soru ekleyin veya soruları sıfırlayın.");
+                return;
+            }
+            
+            // Çarkı döndür
+            wheel.classList.add('wheel-spinning');
+            spinBtn.disabled = true;
+            
+            // Rastgele bir soru seç
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+                currentQuestion = availableQuestions[randomIndex];
+                
+                // Soruyu göster
+                questionText.textContent = currentQuestion.question;
+                answerText.textContent = currentQuestion.answer;
+                
+                // Kartı sıfırla (cevap gizli)
+                questionCard.classList.remove('flipped');
+                
+                // Soru kartını göster
+                questionCard.style.display = 'block';
+                noQuestion.style.display = 'none';
+                
+                // Çark animasyonunu kaldır
+                wheel.classList.remove('wheel-spinning');
+                spinBtn.disabled = false;
+                
+                updateStats();
+            }, 3000);
+        }
+        
+        // Çarkı çevir butonuna tıklama
+        spinBtn.addEventListener('click', spinWheelForQuestion);
+        
+        // Çarka tıklanınca döndür
+        wheel.addEventListener('click', function(e) {
+            // Sürükleme işlemi değilse (kısa tıklama)
+            if (!isDragging) {
+                spinWheelForQuestion();
+            }
+        });
+        
+        // Fare ile sürükleyerek döndürme
+        wheel.addEventListener('mousedown', startDrag);
+        wheel.addEventListener('touchstart', startDrag, { passive: false });
+        
+        function startDrag(e) {
+            e.preventDefault();
+            isDragging = true;
+            startAngle = getAngle(e);
+            
+            // Eğer daha önce bir animasyon çalışıyorsa durdur
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+            
+            previousTime = Date.now();
+            rotationVelocity = 0;
+            
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, { passive: false });
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchend', stopDrag);
+            
+            wheel.style.cursor = 'grabbing';
+            wheel.style.transition = 'none';
+        }
+        
+        function drag(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            
+            const currentTime = Date.now();
+            const deltaTime = currentTime - previousTime;
+            previousTime = currentTime;
+            
+            const angle = getAngle(e);
+            const deltaAngle = angle - startAngle;
+            
+            // Açıyı güncelle
+            currentAngle += deltaAngle;
+            wheel.style.transform = `rotate(${currentAngle}deg)`;
+            
+            // Dönüş hızını hesapla (derece/milisaniye)
+            if (deltaTime > 0) {
+                rotationVelocity = deltaAngle / deltaTime;
+            }
+            
+            startAngle = angle;
+        }
+        
+        function stopDrag() {
+            isDragging = false;
+            
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('touchmove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchend', stopDrag);
+            
+            wheel.style.cursor = 'grab';
+            
+            // Atalet ile dönmeye devam et
+            if (Math.abs(rotationVelocity) > 0.1) {
+                previousTime = Date.now();
+                animationFrameId = requestAnimationFrame(continueRotation);
+            } else {
+                wheel.style.transition = 'transform 0.1s linear';
+            }
+        }
+        
+        function continueRotation() {
+            const currentTime = Date.now();
+            const deltaTime = currentTime - previousTime;
+            previousTime = currentTime;
+            
+            // Sürtünme uygula
+            rotationVelocity *= friction;
+            
+            // Yeni açıyı hesapla
+            currentAngle += rotationVelocity * deltaTime;
+            wheel.style.transform = `rotate(${currentAngle}deg)`;
+            
+            // Yeterince yavaşlamadıysa devam et
+            if (Math.abs(rotationVelocity) > 0.1) {
+                animationFrameId = requestAnimationFrame(continueRotation);
+            } else {
+                // Dönüş durduğunda transition'ı geri ekle
+                wheel.style.transition = 'transform 0.1s linear';
+                animationFrameId = null;
+            }
+        }
+        
+        function getAngle(e) {
+            const rect = wheel.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            
+            const deltaX = clientX - centerX;
+            const deltaY = clientY - centerY;
+            
+            return Math.atan2(deltaY, deltaX) * 180 / Math.PI;
+        }
+        
+        // Soru kartına tıklandığında döndür
+        questionCard.addEventListener('click', function() {
+            questionCard.classList.toggle('flipped');
+        });
+        
+        // Soruyu çarktan kaldır
+        removeBtn.addEventListener('click', function() {
+            if (!currentQuestion) {
+                alert("Önce bir soru seçmelisiniz!");
+                return;
+            }
+            
+            // Soruyu availableQuestions'dan kaldır
+            const index = availableQuestions.indexOf(currentQuestion);
+            if (index !== -1) {
+                availableQuestions.splice(index, 1);
+            }
+            
+            // Soru kartını gizle
+            questionCard.style.display = 'none';
+            noQuestion.style.display = 'block';
+            noQuestion.textContent = "Soruyu kaldırdınız. Yeni bir soru seçmek için çarkı çevirin!";
+            
+            currentQuestion = null;
+            updateStats();
+        });
+        
+        // Tüm soruları geri ekle
+        resetBtn.addEventListener('click', function() {
+            availableQuestions = [...questions];
+            updateStats();
+            noQuestion.textContent = "Tüm sorular geri eklendi. Çarkı çevirip bir soru seçin!";
+            alert("Tüm sorular çarka geri eklendi!");
+        });
+        
+        // Yeni soru ekle
+        addBtn.addEventListener('click', function() {
+            const newQuestion = questionInput.value.trim();
+            const newAnswer = answerInput.value.trim();
+            
+            if (!newQuestion || !newAnswer) {
+                alert("Lütfen hem soru hem de cevap girin!");
+                return;
+            }
+            
+            // Yeni soruyu ekle
+            const newQ = { question: newQuestion, answer: newAnswer };
+            questions.push(newQ);
+            availableQuestions.push(newQ);
+            
+            // Formu temizle
+            questionInput.value = '';
+            answerInput.value = '';
+            
+            updateStats();
+            alert("Yeni soru başarıyla eklendi!");
+        });
+        
+        // Sayfa yüklendiğinde istatistikleri göster ve çarkı oluştur
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            createWheelSections();
+        });
+    </script>
+</body>
+</html>
